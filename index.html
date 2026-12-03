@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnosis Gangguan WiFi Rumah — Sistem Pakar</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <h1>Diagnosis Gangguan WiFi Rumah</h1>
+      <p class="topbar-meta">Forward chaining dua tingkat + Certainty Factor · Offline</p>
+    </header>
+
+    <main class="workbench">
+      <!-- KIRI: KONSULTASI GEJALA -->
+      <section class="panel" aria-labelledby="heading-gejala">
+        <div class="panel-head">
+          <h2 id="heading-gejala">Gejala</h2>
+          <span class="panel-sub">Pilih tingkat keyakinan (bawaan: Tidak)</span>
+        </div>
+        <div class="panel-body">
+          <div id="consultation-error" class="msg msg-err" role="alert" hidden></div>
+          <div id="consultation-info" class="msg msg-info" hidden></div>
+
+          <form id="consultation-form" novalidate>
+            <div id="symptom-list" class="symptom-list"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-diagnose">Diagnosis</button>
+              <button type="button" class="btn" id="btn-reset">Reset</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- KANAN: HASIL & PENJELASAN INFERENSI -->
+      <section class="panel" aria-labelledby="heading-hasil">
+        <div class="panel-head">
+          <h2 id="heading-hasil">Hasil Diagnosis</h2>
+          <span class="panel-sub" id="results-status-meta">Menunggu input</span>
+        </div>
+        <div class="panel-body">
+          <div id="results-empty" class="empty-state">
+            Pilih minimal satu gejala di sebelah kiri lalu tekan <strong>Diagnosis</strong>, atau muat kasus dari daftar skenario uji di bawah.
+          </div>
+
+          <div id="results-content" hidden>
+            <div id="results-warnings"></div>
+            <p id="results-summary" class="summary-line"></p>
+            <div id="results-conclusions"></div>
+
+            <details class="trace-block" id="results-trace" open>
+              <summary>Penjelasan inferensi (fakta turunan, aturan aktif &amp; langkah)</summary>
+
+              <div class="trace-subhead">Fakta turunan (Lapisan 1)</div>
+              <div id="results-derived"></div>
+
+              <div class="trace-subhead">Aturan aktif</div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Aturan</th>
+                      <th>Premis</th>
+                      <th>Target</th>
+                      <th>Perhitungan CF</th>
+                    </tr>
+                  </thead>
+                  <tbody id="results-rules-body"></tbody>
+                </table>
+              </div>
+
+              <div class="trace-subhead">Langkah inferensi</div>
+              <ol id="results-steps" class="step-list"></ol>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BAGIAN SEKUNDER RINGKAS DALAM HALAMAN YANG SAMA -->
+    <section class="drawers" aria-label="Pengujian dan basis pengetahuan">
+      <details class="drawer" id="drawer-scenarios">
+        <summary>
+          <span>Pengujian Skenario (14 kasus)</span>
+          <span class="muted">Klik untuk buka / muat kasus</span>
+        </summary>
+        <div class="drawer-content">
+          <div class="drawer-toolbar">
+            <span class="muted">Hasil aktual dan status dihitung langsung oleh mesin inferensi.</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-run-all-scenarios">Jalankan semua</button>
+          </div>
+
+          <div id="scenarios-summary" class="msg" hidden></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Skenario</th>
+                  <th>Input</th>
+                  <th>Diharapkan</th>
+                  <th>Aktual</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="scenarios-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="drawer" id="drawer-kb">
+        <summary>
+          <span>Basis Pengetahuan (12 gejala · 3 fakta turunan · 18 aturan · 6 kesimpulan)</span>
+          <span class="muted">Klik untuk lihat tabel aturan</span>
+        </summary>
+        <div class="drawer-content">
+          <div class="kb-split">
+            <div>
+              <div class="trace-subhead">Gejala (12)</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Kode</th><th>Gejala</th></tr></thead>
+                  <tbody id="kb-symptoms-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="trace-subhead">Fakta turunan (3)</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Kode</th><th>Keterangan</th></tr></thead>
+                  <tbody id="kb-derived-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="trace-subhead">Aturan produksi (18)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Lapisan</th>
+                  <th>JIKA</th>
+                  <th>MAKA</th>
+                  <th>CF Pakar</th>
+                </tr>
+              </thead>
+              <tbody id="kb-rules-body"></tbody>
+            </table>
+          </div>
+
+          <div class="trace-subhead">Kesimpulan &amp; saran (6)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Kesimpulan</th>
+                  <th>Saran perbaikan</th>
+                </tr>
+              </thead>
+              <tbody id="kb-conclusions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <footer class="footer-note">
+      Alat bantu edukasi — hasil berupa kemungkinan (bobot CF bersifat heuristik), tidak menggantikan teknisi jaringan maupun layanan resmi ISP.
+    </footer>
+  </div>
+
+  <script src="js/knowledge.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

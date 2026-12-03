@@ -1,0 +1,116 @@
+=== HASIL PENGUJIAN SISTEM PAKAR WIFI ===
+[LOLOS] Integritas basis pengetahuan (Minimum Kategori A & tanpa error)
+[LOLOS] Rumus AND (min) dan kombinasi dua CF positif
+[LOLOS] Kombinasi CF tidak bergantung urutan penggabungan & urutan aturan
+[LOLOS] Golden Test (G05 = 0,8 dan G06 = 0,8 -> K1 = 0,8254; K3 tidak terpicu)
+[LOLOS] Validasi input: tanpa gejala dan nilai di luar skala ditolak
+[LOLOS] Kasus tepi: gejala bertentangan G01+G02, semua 0,2, semua 1,0, dan hanya G10
+[LOLOS] Skenario 1: Gangguan ISP (Golden Test)
+[LOLOS] Skenario 2: Interferensi kanal WiFi
+[LOLOS] Skenario 3: Masalah DNS
+[LOLOS] Skenario 4: Router/modem bermasalah
+[LOLOS] Skenario 5: Jangkauan sinyal tidak memadai
+[LOLOS] Skenario 6: Masalah pada perangkat pengguna
+[LOLOS] Skenario 7: Campuran gejala ambigu
+[LOLOS] Skenario 8: Gejala bertentangan (G01 dan G02)
+[LOLOS] Skenario 9: Tanpa gejala
+[LOLOS] Skenario 10: Semua gejala "Tidak yakin" (0,2)
+[LOLOS] Skenario 11: Video call tersendat di kamar jauh dengan banyak WiFi sekitar
+[LOLOS] Skenario 12: Streaming malam hari lambat di semua HP dan Smart TV
+[LOLOS] Skenario 13: Situs/game tertentu gagal dibuka pada satu laptop
+[LOLOS] Skenario 14: Hanya tahu LAN lancar dan WiFi lambat tanpa info tambahan
+
+=== TABEL HASIL SKENARIO (EKSEKUSI NYATA) ===
+#1 [Skenario Utama] Gangguan ISP (Golden Test)
+  Input      : G05=0,8, G06=0,8
+  Diharapkan : K1 teratas dengan CF ≈ 0,8254 (Sangat mungkin); K3 tidak terpicu
+  Aktual     : K1 (0.8254 / Sangat mungkin)
+  Status     : LOLOS
+  Analisis   : Lampu WAN/LOS bermasalah (G05) memicu fakta turunan D1 (0,72), lalu D1 bersama G06 memicu R07 (0,648) dan R08 (0,504) yang digabung menjadi 0,8254.
+#2 [Skenario Utama] Interferensi kanal WiFi
+  Input      : G08=0,8, G10=0,8, G03=0,8
+  Diharapkan : K2 teratas (Interferensi kanal WiFi)
+  Aktual     : K2 (0.5488 / Cukup mungkin)
+  Status     : LOLOS
+  Analisis   : Kabel LAN lancar namun WiFi lambat (G10) dan banyaknya WiFi tetangga (G08) menguatkan D2, lalu putus-nyambung (G03) memicu R09 ke K2.
+#3 [Skenario Utama] Masalah DNS
+  Input      : G09=0,8, G06=0,8
+  Diharapkan : K3 teratas (Masalah DNS) tanpa K1
+  Aktual     : K3 (0.6880 / Mungkin)
+  Status     : LOLOS
+  Analisis   : Tanpa G05 atau G01+G07, D1 tidak terbentuk sehingga K1 tidak aktif; G06 dan G09 langsung memicu R11 dan R12 ke K3.
+#4 [Skenario Utama] Router/modem bermasalah
+  Input      : G11=0,8, G12=0,8, G03=0,6
+  Diharapkan : K4 teratas (Router/modem bermasalah)
+  Aktual     : K4 (0.7778 / Mungkin)
+  Status     : LOLOS
+  Analisis   : Sering restart (G11) dan sangat panas (G12) digabung membentuk D3 tinggi, lalu D3 dan G03 memicu R13 dan R14 ke K4.
+#5 [Skenario Utama] Jangkauan sinyal tidak memadai
+  Input      : G04=0,8, G10=0,8
+  Diharapkan : K5 teratas (Jangkauan sinyal tidak memadai)
+  Aktual     : K5 (0.8128 / Sangat mungkin)
+  Status     : LOLOS
+  Analisis   : Sinyal lemah di ruangan jauh (G04) bersama WiFi lambat padahal LAN lancar (G10) memicu R15 dan R16 sehingga K5 unggul.
+#6 [Skenario Utama] Masalah pada perangkat pengguna
+  Input      : G02=0,8
+  Diharapkan : K6 teratas (Masalah pada perangkat pengguna)
+  Aktual     : K6 (0.5600 / Cukup mungkin)
+  Status     : LOLOS
+  Analisis   : Lambat hanya di satu perangkat (G02) langsung mengarah ke R17 (K6) tanpa mengaktifkan jalur masalah jaringan global.
+#7 [Skenario Utama] Campuran gejala ambigu
+  Input      : G01=0,8, G07=0,8, G03=0,8, G08=0,8
+  Diharapkan : Lebih dari satu kesimpulan muncul (K2 dan K1) dengan CF sedang/rendah
+  Aktual     : K2 (0.4240 / Cukup mungkin); K1 (0.2800 / Kecil kemungkinan)
+  Status     : LOLOS
+  Analisis   : Tidak tunggal karena G01+G07 mengarah ke kepadatan ISP (D1→K1) sedangkan G08+G03+G07 mengarah ke interferensi WiFi saat jam ramai (D2→K2).
+#8 [Skenario Utama] Gejala bertentangan (G01 dan G02)
+  Input      : G01=0,8, G02=0,8
+  Diharapkan : Valid tetapi menampilkan peringatan kontradiksi G01 & G02
+  Aktual     : [Peringatan] Peringatan: G01 (internet lambat di semua perangkat) dan G02 (internet lambat hanya di satu perangkat) dipilih bersamaan dan saling bertentangan. Periksa ulang cakupan perangkat yang bermasalah. | K6 (0.5600 / Cukup mungkin)
+  Status     : LOLOS
+  Analisis   : G01 (semua perangkat) dan G02 (hanya satu perangkat) tidak mungkin terjadi bersamaan dalam arti harfiah sehingga mesin memberi peringatan kepada pengguna.
+#9 [Skenario Utama] Tanpa gejala
+  Input      : (kosong)
+  Diharapkan : Ditolak oleh validasi dengan pesan error yang jelas
+  Aktual     : Error validasi: Pilih minimal 1 gejala dengan tingkat keyakinan lebih dari 0 (Tidak).
+  Status     : LOLOS
+  Analisis   : Mesin inferensi wajib menolak konsultasi kosong agar tidak menghasilkan diagnosis tanpa bukti.
+#10 [Skenario Utama] Semua gejala "Tidak yakin" (0,2)
+  Input      : Semua 12 gejala = 0,2
+  Diharapkan : Valid, seluruh kesimpulan ber-CF rendah (< 0,4) + peringatan G01/G02
+  Aktual     : [Peringatan] Peringatan: G01 (internet lambat di semua perangkat) dan G02 (internet lambat hanya di satu perangkat) dipilih bersamaan dan saling bertentangan. Periksa ulang cakupan perangkat yang bermasalah. | K1 (0.3304 / Kecil kemungkinan); K4 (0.3073 / Kecil kemungkinan); K5 (0.2608 / Kecil kemungkinan); K6 (0.2432 / Kecil kemungkinan); K2 (0.2260 / Kecil kemungkinan); K3 (0.2080 / Kecil kemungkinan)
+  Status     : LOLOS
+  Analisis   : Keyakinan pengguna 0,2 di semua gejala tetap menghasilkan urutan kesimpulan dengan CF kecil (< 0,4 / Kecil kemungkinan) serta peringatan konflik G01 dan G02.
+#11 [Kasus Tambahan (Non-Aturan)] Video call tersendat di kamar jauh dengan banyak WiFi sekitar
+  Input      : G04=1, G03=0,6, G08=0,6
+  Diharapkan : K5 (Jangkauan) teratas, K2 (Interferensi) muncul sebagai faktor sekunder
+  Aktual     : K5 (0.8000 / Sangat mungkin); K2 (0.2100 / Kecil kemungkinan)
+  Status     : LOLOS
+  Analisis   : Masuk akal secara teknis: jarak/penghalang (G04=1,0) paling dominan menyebabkan sinyal melemah di ruangan jauh (K5), sementara banyaknya jaringan sekitar dan putus-nyambung memberi peluang kecil interferensi (K2).
+#12 [Kasus Tambahan (Non-Aturan)] Streaming malam hari lambat di semua HP dan Smart TV
+  Input      : G01=0,8, G07=1
+  Diharapkan : K1 muncul dengan CF rendah karena belum ada gejala lampu modem
+  Aktual     : K1 (0.2800 / Kecil kemungkinan)
+  Status     : LOLOS
+  Analisis   : Masuk akal: gejala lambat massal saat jam sibuk (G01+G07) mengindikasikan dugaan sisi ISP (D1→K1), tetapi tanpa indikator fisik modem/putus koneksi kepastiannya tetap rendah (0,28).
+#13 [Kasus Tambahan (Non-Aturan)] Situs/game tertentu gagal dibuka pada satu laptop
+  Input      : G09=0,8, G02=0,4, G10=0,6
+  Diharapkan : K6 dan K3 muncul bersamaan karena gangguan spesifik aplikasi + 1 perangkat
+  Aktual     : K6 (0.4528 / Cukup mungkin); K3 (0.4000 / Cukup mungkin)
+  Status     : LOLOS
+  Analisis   : Masuk akal: gejala pada satu laptop via WiFi (G02+G10) mendorong dugaan sisi perangkat (K6), sementara gagal membuka situs tertentu (G09) memunculkan kemungkinan masalah DNS/pengaturan lokal (K3).
+#14 [Kasus Tambahan (Non-Aturan)] Hanya tahu LAN lancar dan WiFi lambat tanpa info tambahan
+  Input      : G10=0,8
+  Diharapkan : D2 terbentuk tetapi kesimpulan akhir belum dapat dipastikan
+  Aktual     : Fakta awal: D2=0.64. Belum dapat disimpulkan
+  Status     : LOLOS
+  Analisis   : Masuk akal dan jujur: G10 saja hanya menyaring masalah ke sisi radio WiFi (D2=0,64), belum cukup membedakan interferensi (K2), jarak (K5), atau perangkat (K6) sehingga aplikasi meminta gejala tambahan.
+
+=== CONTOH JEJAK INFERENSI GOLDEN TEST (G05=0,8; G06=0,8) ===
+Fakta turunan : D1 (Masalah kemungkinan di sisi penyedia (ISP)) = 0.7200
+Langkah 1     : R01: JIKA G05 (0,80) → min = 0,80 × CF pakar 0,9 = 0,72 (menghasilkan D1, gabungan = 0,72)
+Langkah 2     : R07: JIKA D1 (0,72) DAN G06 (0,80) → min = 0,72 × CF pakar 0,9 = 0,648 (menghasilkan K1, gabungan = 0,648)
+Langkah 3     : R08: JIKA D1 (0,72) → min = 0,72 × CF pakar 0,7 = 0,504 (menghasilkan K1, gabungan = 0,8254)
+Kesimpulan    : K1 — Gangguan jalur ISP/jaringan akses = 0.8254 (Sangat mungkin)
+
+Ringkasan: 6 pengujian unit lolos, 14/14 skenario lolos (total 20/20 lolos, 0 gagal).
